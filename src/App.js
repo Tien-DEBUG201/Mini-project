@@ -1,24 +1,56 @@
-import logo from './logo.svg';
-import './App.css';
+import React from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import Login from "./Components/Login";
+import Dashboard from "./Components/Dashboard";
+import Users from "./Components/Users";
+import UserDetail from "./Components/UserDetail";
+
+const PrivateRoute = ({ children }) => {
+  const isLoggedIn = localStorage.getItem("isLoggedIn");
+  return isLoggedIn ? children : <Navigate to="/login" />;
+};
+
+const RoleRoute = ({ children, roles }) => {
+  const isLoggedIn = localStorage.getItem("isLoggedIn"); // đúng key
+  const role = localStorage.getItem("role");
+
+  if (!isLoggedIn) return <Navigate to="/login" />;
+  return roles.includes(role) ? children : <Navigate to="/" />;
+};
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      {/* Dashboard */}
+      <Route
+        path="/"
+        element={
+          <PrivateRoute>
+            <Dashboard />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/users"
+        element={
+          <RoleRoute roles={["admin", "user"]}>
+            <Users />
+          </RoleRoute>
+        }
+      />
+
+      <Route
+        path="/users/:id"
+        element={
+          <RoleRoute roles={["admin", "user"]}>
+            <UserDetail />
+          </RoleRoute>
+        }
+      />
+    </Routes>
   );
 }
 
